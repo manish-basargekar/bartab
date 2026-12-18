@@ -1,0 +1,168 @@
+import SwiftUI
+import ServiceManagement
+
+/// First-run welcome: what Perch is, pick sites, how to use it. `finish` gets the chosen templates.
+struct Onboarding: View {
+    var finish: ([Site]) -> Void
+    var startStep = 0   // `--onboarding <step>` opens at a step, for screenshots
+    @State private var step = 0
+    @State private var picked: Set<String> = ["YouTube Music"]
+    @State private var atLogin = SMAppService.mainApp.status == .enabled
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                switch step {
+                case 0: welcome
+                case 1: pick
+                default: howTo
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 40)
+            .padding(.top, 36)
+
+            Divider()
+            HStack {
+                HStack(spacing: 6) {
+                    ForEach(0..<3) { i in
+                        Circle().fill(i == step ? Color.primary : Color.primary.opacity(0.2)).frame(width: 6, height: 6)
+                    }
+                }
+                Spacer()
+                if step > 0 { Button("Back") { step -= 1 } }
+                Button(primaryTitle) { next() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(step == 1 && picked.isEmpty)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+        }
+        .frame(width: 600, height: 540)
+        .onAppear { step = startStep }
+    }
+
+    private var primaryTitle: String {
+        switch step {
+        case 0: "Get Started"
+        case 1: picked.count == 1 ? "Add 1 Site" : "Add \(picked.count) Sites"
+        default: "Done"
+        }
+    }
+
+    private func next() {
+        if step < 2 { step += 1; return }
+        finish(templates.filter { picked.contains($0.name) })
+    }
+
+    // MARK: steps
+
+    private var welcome: some View {
+        VStack(spacing: 18) {
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
+            VStack(spacing: 6) {
+                Text("Welcome to Perch").font(.largeTitle.weight(.semibold))
+                Text("Put any website in your menu bar, one click away.")
+                    .font(.title3).foregroundStyle(.secondary)
+            }
+            VStack(alignment: .leading, spacing: 14) {
+                point("menubar.rectangle", "Its own icon", "Each site sits in the menu bar and opens as a small panel under its icon.")
+                point("person.crop.circle", "Its own sign-in", "Sites don't share cookies, so you can add the same site twice for two accounts.")
+                point("music.note", "Keeps playing", "Close the panel and music keeps going. Play/pause and skip keys work too.")
+            }
+            .padding(.top, 10)
+            .frame(maxWidth: 420)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var pick: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Pick your sites").font(.title.weight(.semibold))
+                Text("You can add any other address later in Settings.").foregroundStyle(.secondary)
+            }
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                    ForEach(templates) { t in
+                        let on = picked.contains(t.name)
+                        Button {
+                            if on { picked.remove(t.name) } else { picked.insert(t.name) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(nsImage: barIcon(t.icon)).renderingMode(.template).frame(width: 24, height: 24)
+                                Text(t.name).lineLimit(1)
+                                Spacer(minLength: 0)
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(on ? Color.accentColor : Color.secondary.opacity(0.5))
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 9)
+                            .background(on ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.05),
+                                        in: RoundedRectangle(cornerRadius: 9))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    private var howTo: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("How to use it").font(.title.weight(.semibold))
+            VStack(alignment: .leading, spacing: 14) {
+                row(keys: ["Click"], "Open or close a site's panel.")
+                row(keys: ["Right-click"], "Its menu: play/pause, reload, open in browser, edit, settings.")
+                row(keys: ["⌘", "−"], "Zoom the open panel out. ⌘ = zooms in, ⌘ 0 resets.")
+                row(keys: ["⌘", "drag"], "Move menu bar icons. If one is hidden behind the notch, drag it right.")
+            }
+            Divider()
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Open Perch at login")
+                    Text("So your sites are in the menu bar every time you start your Mac.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("Open Perch at login", isOn: $atLogin).labelsHidden()
+            }
+            .toggleStyle(.switch)
+            .onChange(of: atLogin) { _, on in
+                do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
+                catch { atLogin = SMAppService.mainApp.status == .enabled }
+            }
+            Text("Open Settings again by right-clicking any icon, or by opening Perch from Applications.")
+                .font(.callout).foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: pieces
+
+    private func point(_ symbol: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol).font(.title2).frame(width: 30).foregroundStyle(Color.accentColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).fontWeight(.semibold)
+                Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func row(keys: [String], _ text: String) -> some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 4) {
+                ForEach(keys, id: \.self) { k in
+                    Text(k).font(.callout.weight(.medium))
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(0.15)))
+                }
+            }
+            .frame(width: 110, alignment: .leading)
+            Text(text)
+        }
+    }
+}

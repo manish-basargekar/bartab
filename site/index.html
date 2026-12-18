@@ -3,16 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perch: any website in your Mac menu bar</title>
-<meta name="description" content="Perch puts any website in your Mac menu bar. Each site gets its own icon, its own sign-in, and opens as a small panel.">
-<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="favicon.png">
+<title>Perch: put any website in your Mac menu bar</title>
+<meta name="description" content="Perch is a free Mac app that pins any website to your menu bar: YouTube Music, ChatGPT, WhatsApp, Gmail and more. Each site gets its own icon and sign-in, and music keeps playing when you close it.">
+<link rel="canonical" href="https://perch.madebymanish.com/">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Manish">
+<meta name="theme-color" content="#ff4f00">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Perch">
+<meta property="og:url" content="https://perch.madebymanish.com/">
+<meta property="og:title" content="Perch: put any website in your Mac menu bar">
+<meta property="og:description" content="A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing when you close it.">
+<meta property="og:image" content="https://perch.madebymanish.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Perch: an orange Mac desktop with a panel dropping from a menu bar icon, and the words Any website, one click away.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Perch: put any website in your Mac menu bar">
+<meta name="twitter:description" content="A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing.">
+<meta name="twitter:image" content="https://perch.madebymanish.com/og.png">
+
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Perch",
+ "url": "https://perch.madebymanish.com/",
+ "description": "Pin any website to your Mac menu bar. Each site gets its own icon, its own sign-in, and opens as a small panel.",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "macOS 14 or later",
+ "softwareVersion": "0.1",
+ "fileSize": "0.7 MB",
+ "downloadUrl": "https://perch.madebymanish.com/Perch.zip",
+ "image": "https://perch.madebymanish.com/og.png",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+ "author": { "@type": "Person", "name": "Manish" }
+}
+</script>
+<script>
+// Tag the platform before paint, so non-Macs never flash the Mac download.
+// iPadOS reports itself as a Mac, so a Mac with a touchscreen counts as an iPad.
+(() => {
+  const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  let os = 'other';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Mac/.test(p) && navigator.maxTouchPoints > 1)) os = 'ios';
+  else if (/Android/.test(ua)) os = 'android';
+  else if (/Mac/.test(p) || /Macintosh/.test(ua)) os = 'mac';
+  else if (/Win/.test(p) || /Windows/.test(ua)) os = 'windows';
+  else if (/Linux|CrOS/.test(p + ua)) os = 'linux';
+  document.documentElement.dataset.os = os;
+})();
+</script>
 <style>
 /* System
    - Font roles: --font-text for what you read, --font-ui for what you scan or press. Rules use roles, never families.
-   - Every size and gap comes from the scales below (--space-N = N x 4px).
-   - Allowed literals: 1-3px hairlines, the drawn menu bar mockup's geometry, and breakpoints. */
+   - Every size and gap comes from the scales below (--space-N = N x 4px). Display sizes are fluid with clamp().
+   - Accent is International Orange (aerospace) #FF4F00, with dark text on it (white fails contrast).
+   - Motion: --ease-out for everything that enters; UI under 300ms; only transform and opacity animate.
+   - Allowed literals: 1-3px hairlines and nudges, the drawn menu bar and panel geometry, the step numerals, breakpoints. */
 
 /* Reset (github.com/manish-basargekar/css-reset, adapted) */
 *,*::before,*::after{box-sizing:border-box}
@@ -30,201 +81,253 @@ h1,h2,h3{text-wrap:balance}
 :root{
  color-scheme:light dark;
  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
- --mono:ui-monospace,Menlo,Consolas,monospace;
- --font-text:var(--sans);
- --font-ui:var(--sans);
+ --font-text:var(--sans); --font-ui:var(--sans);
 
- --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-base:17px; --fs-xl:20px;
- --fs-3xl:clamp(34px,6vw,52px);
- --lh-tight:1.1; --lh-ui:1.4; --lh-body:1.55;
- --track-tight:-.025em;
+ --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-base:17px; --fs-xl:20px; --fs-2xl:24px;
+ --fs-display:clamp(52px,10vw,144px);
+ --fs-line:clamp(22px,3vw,32px);
+ --lh-display:.9; --lh-snug:1.25; --lh-ui:1.4; --lh-body:1.55;
+ --track-display:-.05em; --track-tight:-.02em;
 
  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px;
- --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px; --space-24:96px;
- --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-full:999px;
- --measure:620px;
- --ease:.15s ease;
+ --space-7:28px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px; --space-20:80px;
+ --radius-sm:5px; --radius-md:8px; --radius-lg:14px; --radius-full:999px;
+ --ease-out:cubic-bezier(.23,1,.32,1);
 
  --bg:#f6f5f2; --fg:#16161a; --muted:#6b6b73; --line:#e3e1dc; --card:#ffffff;
- --accent:#ff4f00; --accent-fg:#140800;   /* International Orange (aerospace); dark text passes contrast, white doesn't */
- --bar:#ffe0cf; --bar-fg:#3a1400;
+ --accent:#ff4f00; --on-accent:#140800;
 }
 @media (prefers-color-scheme:dark){
- :root{
-  --bg:#121216; --fg:#ececf1; --muted:#9a9aa6; --line:#2a2a32; --card:#1c1c22;
-  --accent:#ff4f00; --accent-fg:#140800;
-  --bar:#33190d; --bar-fg:#ffd9c4;
- }
+ :root{--bg:#121216; --fg:#ececf1; --muted:#9a9aa6; --line:#2a2a32; --card:#1c1c22}
 }
-
 body{background:var(--bg);color:var(--fg);font-family:var(--font-text);font-size:var(--fs-base);line-height:var(--lh-body)}
-main{max-width:var(--measure);margin:0 auto;padding:var(--space-16) var(--space-6) var(--space-24)}
+::selection{background:var(--accent);color:var(--on-accent)}
 a{color:inherit}
+kbd{font-family:var(--font-ui);font-size:var(--fs-sm);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--radius-sm);padding:0 var(--space-1);background:var(--card);white-space:nowrap}
 
-/* Header */
-.brand{display:flex;align-items:center;gap:var(--space-3);font-family:var(--font-ui);font-weight:600;font-size:var(--fs-md)}
-.brand img{width:var(--space-8);height:var(--space-8)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
-.gh{display:inline-flex;align-items:center;gap:var(--space-2);font-family:var(--font-ui);font-size:var(--fs-sm);color:var(--muted);
- text-decoration:none;padding:var(--space-2) var(--space-3);margin-right:calc(-1 * var(--space-3));border-radius:var(--radius-full);transition:color var(--ease),background-color var(--ease)}
-.gh svg{width:var(--space-4);height:var(--space-4)}
-@media (hover:hover){.gh:hover{color:var(--fg);background:color-mix(in oklab,var(--fg) 6%,transparent)}}
-footer a{color:var(--fg);text-underline-offset:3px}
+/* ── Hero: an orange desktop with a menu bar, and Perch's panel hanging from one icon ── */
+.hero{position:relative;display:flex;flex-direction:column;min-height:min(90vh,860px);background:var(--accent);color:var(--on-accent);overflow:hidden;font-family:var(--font-ui)}
+.bar{display:flex;align-items:center;gap:var(--space-3);height:32px;padding:0 var(--space-3) 0 var(--space-5);background:rgb(20 8 0 / .1);font-size:var(--fs-sm);user-select:none;-webkit-user-select:none}
+.bar .name{font-weight:700;margin-right:auto}
+.bar svg{width:16px;height:16px}
+.bar .item{display:grid;place-items:center;width:var(--space-7);height:24px;border-radius:var(--radius-sm)}
+.bar a.item,.bar button.item{border:0;background:transparent;color:inherit;cursor:default;touch-action:manipulation}
+.bar a.item{cursor:pointer}
+.bar .item[aria-expanded="true"]{background:rgb(20 8 0 / .16)}
+@media (hover:hover) and (pointer:fine){.bar a.item:hover,.bar button.item:hover{background:rgb(20 8 0 / .1)}}
+.clock{min-width:10ch;text-align:right;padding-right:var(--space-2);font-variant-numeric:tabular-nums}
 
-h1{font-size:var(--fs-3xl);line-height:var(--lh-tight);letter-spacing:var(--track-tight);font-weight:650;margin-top:var(--space-12)}
-.lead{color:var(--muted);font-size:var(--fs-xl);line-height:var(--lh-ui);margin-top:var(--space-4)}
+.panel{position:absolute;top:44px;right:var(--space-5);width:300px;padding:var(--space-5);border-radius:var(--radius-lg);
+ background:var(--card);color:var(--fg);box-shadow:0 30px 70px rgb(80 24 0 / .35),0 2px 8px rgb(80 24 0 / .2);
+ transform-origin:var(--ox,50%) top;
+ transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.panel.placed{left:var(--x);right:auto}
+.panel[data-state="closed"]{opacity:0;transform:translateY(-6px) scale(.96);pointer-events:none;
+ transition-duration:.14s}   /* closing is faster than opening */
+.panel::before{content:"";position:absolute;top:-6px;left:calc(var(--ox,50%) - 6px);width:12px;height:12px;background:var(--card);transform:rotate(45deg);border-radius:2px}
+.id{display:flex;align-items:center;gap:var(--space-3)}
+.id img{width:44px;height:44px;flex:none}
+.id b{display:block;font-size:var(--fs-base);line-height:var(--lh-snug)}
+.id span{display:block;color:var(--muted);font-size:var(--fs-sm);line-height:var(--lh-snug);margin-top:2px}
 
-.cta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin-top:var(--space-8);font-family:var(--font-ui)}
-.button{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--accent);color:var(--accent-fg);text-decoration:none;
- font-weight:600;font-size:var(--fs-md);padding:var(--space-3) var(--space-5);border-radius:var(--radius-full);
- transition:transform var(--ease),opacity var(--ease);touch-action:manipulation}
-.button:active{transform:scale(.96)}
-@media (hover:hover){.button:hover{opacity:.9}}
-.button svg{width:var(--space-4);height:var(--space-4)}
-.meta{color:var(--muted);font-size:var(--fs-sm)}
+.dl{display:flex;align-items:center;justify-content:center;gap:var(--space-2);width:100%;margin-top:var(--space-5);border:0;background:var(--fg);color:var(--bg);text-decoration:none;
+ font-weight:600;font-size:var(--fs-md);line-height:var(--lh-ui);padding:var(--space-3) var(--space-5);border-radius:var(--radius-full);cursor:pointer;
+ transition:transform .16s var(--ease-out),opacity .15s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.dl:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.dl:hover{opacity:.88}}
+.dl svg{width:var(--space-4);height:var(--space-4);flex:none}
+.panel small{display:block;text-align:center;color:var(--muted);font-size:var(--fs-xs);line-height:var(--lh-ui);margin-top:var(--space-3)}
 
-/* Drawn menu bar with an open panel */
-.demo{margin-top:var(--space-16);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--card)}
-.menubar{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-5);height:var(--space-8);padding:0 var(--space-5);
- background:var(--bar);color:var(--bar-fg);font-family:var(--font-ui);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
-.menubar svg{width:var(--space-4);height:var(--space-4)}
-.menubar .on{position:relative}
-.menubar .on::after{content:"";position:absolute;inset:-5px -7px;border-radius:var(--radius-sm);background:currentColor;opacity:.14}
-.stage{position:relative;height:300px;background:
- radial-gradient(120% 90% at 20% 0%,color-mix(in oklab,var(--accent) 16%,transparent),transparent 60%)}
-.panel{position:absolute;top:var(--space-4);right:118px;width:220px;height:260px;background:var(--card);border:1px solid var(--line);
- border-radius:var(--radius-md);box-shadow:0 12px 32px rgb(0 0 0 / .14);padding:var(--space-4)}
-.panel::before{content:"";position:absolute;top:-7px;right:24px;width:12px;height:12px;background:var(--card);
- border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
-.art{height:120px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),#ffb000)}
-.line{height:var(--space-2);border-radius:var(--radius-full);background:var(--line);margin-top:var(--space-3)}
-.line.short{width:60%}
-.controls{display:flex;justify-content:center;gap:var(--space-6);margin-top:var(--space-5);color:var(--muted)}
-.controls svg{width:var(--space-5);height:var(--space-5)}
-.controls .play{color:var(--fg)}
+/* Not on a Mac: a note and a way to get the link to one, instead of a download that won't run. */
+.not-mac{display:none}
+html:not([data-os="mac"]) .not-mac{display:block}
+html[data-os]:not([data-os="mac"]) .for-mac{display:none}
+html:not([data-os]) .not-mac{display:none}
+.not-mac p{color:var(--muted);font-size:var(--fs-sm);line-height:var(--lh-ui);margin-top:var(--space-4)}
+.not-mac p strong{color:var(--fg);font-weight:600}
+.dl .btn-done{display:none}
+.dl[data-copied] .btn-label{display:none}
+.dl[data-copied] .btn-done{display:inline}
 
-/* Sections */
-section{margin-top:var(--space-16)}
-h2{font-family:var(--font-ui);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:var(--space-5)}
-ol.steps{list-style:none;display:grid;gap:var(--space-6);counter-reset:step}
-ol.steps li{display:grid;grid-template-columns:var(--space-8) 1fr;gap:var(--space-4);counter-increment:step}
-ol.steps li::before{content:counter(step);display:grid;place-items:center;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-full);
- border:1px solid var(--line);font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums}
-.steps h3{font-size:var(--fs-base);font-weight:600;line-height:var(--lh-ui);padding-top:var(--space-1)}
-.steps p,.prose p{color:var(--muted);margin-top:var(--space-1)}
-.prose p + p{margin-top:var(--space-4)}
+.head{margin-top:auto;padding:var(--space-16) var(--space-6) var(--space-10)}
+.head h1{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--track-display);font-weight:800;max-width:11ch}
+.head p{font-size:var(--fs-xl);line-height:var(--lh-ui);max-width:32ch;margin-top:var(--space-6);font-weight:500}
+/* First visit only: headline, then lead, rise in. */
+.head h1,.head p{animation:rise .3s var(--ease-out) both}
+.head p{animation-delay:.06s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
-.sites{display:flex;flex-wrap:wrap;gap:var(--space-2);list-style:none;font-family:var(--font-ui);font-size:var(--fs-sm)}
-.sites li{border:1px solid var(--line);border-radius:var(--radius-full);padding:var(--space-1) var(--space-3)}
+/* ── Below the fold: quiet type ── */
+.rest{max-width:1080px;margin:0 auto;padding:var(--space-20) var(--space-6) var(--space-12);font-family:var(--font-ui)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-10);counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--accent);margin-bottom:var(--space-5)}
+.steps h2{font-size:var(--fs-base);font-weight:650;line-height:var(--lh-ui)}
+.steps p{color:var(--muted);font-size:var(--fs-md);margin-top:var(--space-2)}
+.label{display:block;font-size:var(--fs-sm);font-weight:400;line-height:var(--lh-ui);color:var(--muted);margin-bottom:var(--space-4)}
+.sites{margin-top:var(--space-20)}
+.sites p{font-size:var(--fs-line);line-height:1.35;letter-spacing:var(--track-tight);font-weight:600;text-wrap:wrap}
+.sites span{white-space:nowrap}
+.sites i{font-style:normal;color:var(--accent);padding:0 .25em}
+.keys{margin-top:var(--space-16)}
+.keys ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);color:var(--muted);font-size:var(--fs-md)}
+.keys li{display:inline-flex;gap:var(--space-2);align-items:baseline}
+.keys li span{color:var(--fg)}
+.why{margin-top:var(--space-20);display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8);border-top:1px solid var(--line);padding-top:var(--space-8)}
+.why h2{font-size:var(--fs-2xl);letter-spacing:var(--track-tight);line-height:var(--lh-snug)}
+.why p{color:var(--muted)}
+.why p + p{margin-top:var(--space-3)}
+footer{display:flex;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-20);padding-top:var(--space-6);border-top:1px solid var(--line);color:var(--muted);font-size:var(--fs-sm)}
+footer a{text-underline-offset:3px;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){footer a:hover{color:var(--accent)}}
 
-kbd{font-family:var(--font-ui);font-size:var(--fs-sm);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--radius-sm);padding:0 var(--space-1);background:var(--card)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:var(--space-3) var(--space-5);align-items:baseline}
-.keys dt{white-space:nowrap}
-.keys dd{color:var(--muted)}
-
-footer{margin-top:var(--space-24);padding-top:var(--space-6);border-top:1px solid var(--line);color:var(--muted);font-family:var(--font-ui);font-size:var(--fs-sm)}
-
-@media (max-width:520px){
- .panel{right:var(--space-4);width:auto;left:var(--space-10)}
- .panel::before{right:88px}
- .menubar .hide-sm{display:none}
+@media (max-width:720px){
+ .steps,.why{grid-template-columns:1fr}
+ .steps{gap:var(--space-8)}
+ .bar .wide{display:none}
+ .panel{width:min(300px,calc(100vw - 24px))}
+ .head{padding-top:var(--space-20)}
+ footer{flex-direction:column}
 }
-@media (prefers-reduced-motion:reduce){.button{transition:none}}
+/* Reduced motion keeps the fades and drops the movement. */
+@media (prefers-reduced-motion:reduce){
+ .panel,.panel[data-state="closed"]{transform:none}
+ .head h1,.head p{animation-name:fade}
+ .dl:active{transform:none}
+}
+@keyframes fade{from{opacity:0}}
 </style>
 </head>
 <body>
-<main>
- <header class="top">
-  <div class="brand"><img src="icon.png" width="32" height="32" alt="">Perch</div>
-  <a class="gh" href="https://github.com/manish-basargekar/perch">
-   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-   GitHub
-  </a>
- </header>
-
- <h1>Any website, one click away in your menu bar.</h1>
- <p class="lead">Perch gives each site its own menu bar icon. Click it and the site opens in a small panel. Close it and your music keeps playing.</p>
-
- <div class="cta">
-  <a class="button" href="Perch.zip" download>
-   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10"/></svg>
-   Download for Mac
-  </a>
-  <span class="meta">Free · macOS 14 or later · Apple Silicon and Intel · 0.7&nbsp;MB</span>
+<section class="hero">
+ <div class="bar">
+  <span class="name">Perch</span>
+  <span class="item wide" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 4.5h10v6H8l-3 2.5v-2.5H3z"/></svg></span>
+  <span class="item wide" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 5 8 9l5.5-4"/></svg></span>
+  <button class="item anchor" type="button" aria-expanded="true" aria-controls="panel" aria-label="Show or hide the Perch panel"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.4 5.2 11 8l-4.6 2.8z" fill="var(--accent)"/></svg></button>
+  <span class="item" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.5 9.4 6.6 13.5 8 9.4 9.4 8 13.5 6.6 9.4 2.5 8 6.6 6.6z"/></svg></span>
+  <a class="item" href="https://github.com/manish-basargekar/perch" aria-label="Perch on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <span class="clock" data-clock></span>
  </div>
 
- <figure class="demo" aria-label="A Mac menu bar with Perch icons; one is open as a panel below it.">
-  <div class="menubar">
-   <svg class="hide-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h10v6H8l-3 2.5v-2.5H3z" stroke-linejoin="round"/></svg>
-   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 5 8 9l5.5-4"/></svg>
-   <span class="on"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M6.4 5.2 11 8l-4.6 2.8z" fill="var(--bar)"/></svg></span>
-   <svg class="hide-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2.5 9.4 6.6 13.5 8 9.4 9.4 8 13.5 6.6 9.4 2.5 8 6.6 6.6z" stroke-linejoin="round"/></svg>
-   <span>Thu 12:30</span>
-  </div>
-  <div class="stage">
-   <div class="panel">
-    <div class="art"></div>
-    <div class="line"></div>
-    <div class="line short"></div>
-    <div class="controls">
-     <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h2v12H5zM16 4v12L8 10z"/></svg>
-     <svg class="play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg>
-     <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13 4h2v12h-2zM4 4v12l8-6z"/></svg>
-    </div>
-   </div>
-  </div>
- </figure>
+ <div class="panel" id="panel">
+  <div class="id"><img src="icon.png" alt="" width="44" height="44"><div><b>Perch</b><span>Websites in your menu bar</span></div></div>
 
- <section id="how">
-  <h2>How it works</h2>
-  <ol class="steps">
-   <li>
-    <div>
-     <h3>Download and open Perch</h3>
-     <p>Unzip it and drag Perch into Applications. The first time, macOS will say it can't check the app, because Perch isn't from the App Store. Click <b>Done</b>, then go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>. You only do this once.</p>
-    </div>
-   </li>
-   <li>
-    <div>
-     <h3>Pick your sites</h3>
-     <p>Choose from the templates or type any address. Each one gets its own icon, size and zoom.</p>
-    </div>
-   </li>
-   <li>
-    <div>
-     <h3>Click the icon</h3>
-     <p>The site opens in a panel under its icon. Click again, or anywhere else, to close it.</p>
-    </div>
-   </li>
-  </ol>
+  <div class="for-mac">
+   <a class="dl" href="Perch.zip" download>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10"/></svg>
+    Download for Mac
+   </a>
+   <small>Free · macOS 14 or later · Apple Silicon and Intel · 0.7&nbsp;MB</small>
+  </div>
+
+  <div class="not-mac">
+   <p data-msg><strong>Perch is a Mac app.</strong> Open this page on a Mac running macOS 14 or later to download it.</p>
+   <button class="dl" type="button" data-send><span class="btn-label">Copy link for your Mac</span><span class="btn-done">Link copied</span></button>
+  </div>
+ </div>
+
+ <div class="head">
+  <h1>Any website, one click away.</h1>
+  <p>Perch gives each site its own menu bar icon. Click it and the site drops down, like this. Close it and your music keeps playing.</p>
+ </div>
+</section>
+
+<main class="rest">
+ <ol class="steps" aria-label="How it works">
+  <li><h2>Download and open Perch</h2><p>Unzip it and drag Perch into Applications. The first time, macOS will say it can't check the app, because Perch isn't from the App Store. Click <b>Done</b>, then go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>. You only do this once.</p></li>
+  <li><h2>Pick your sites</h2><p>Choose from the templates or type any address. Each one gets its own icon, size and zoom.</p></li>
+  <li><h2>Click the icon</h2><p>The site opens in a panel under its icon. Click again, or anywhere else, to close it.</p></li>
+ </ol>
+
+ <section class="sites">
+  <h2 class="label">Templates</h2>
+  <p><span>YouTube Music</span><i>/</i><span>YouTube</span><i>/</i><span>SoundCloud</span><i>/</i><span>ChatGPT</span><i>/</i><span>Claude</span><i>/</i><span>Gemini</span><i>/</i><span>WhatsApp</span><i>/</i><span>Gmail</span><i>/</i><span>Google Calendar</span><i>/</i><span>Google Keep</span><i>/</i><span>Notion</span><i>/</i><span>Google Translate</span><i>/</i><span>Any address</span></p>
  </section>
 
- <section id="templates">
-  <h2>Ready-made templates</h2>
-  <ul class="sites">
-   <li>YouTube Music</li><li>YouTube</li><li>SoundCloud</li><li>ChatGPT</li><li>Claude</li><li>Gemini</li>
-   <li>WhatsApp</li><li>Gmail</li><li>Google Calendar</li><li>Google Keep</li><li>Notion</li><li>Google Translate</li><li>Any address</li>
+ <section class="keys">
+  <h2 class="label">Shortcuts</h2>
+  <ul>
+   <li><kbd>Click</kbd> <span>open or close a site</span></li>
+   <li><kbd>Right-click</kbd> <span>play/pause, reload, settings</span></li>
+   <li><kbd>⌘</kbd><kbd>−</kbd> <kbd>⌘</kbd><kbd>=</kbd> <span>zoom out or in</span></li>
+   <li><kbd>⌘</kbd> drag <span>move icons, or out from behind the notch</span></li>
+   <li><kbd>▶︎❚❚</kbd> <span>media keys control the last site that played</span></li>
   </ul>
  </section>
 
- <section id="keys">
-  <h2>Shortcuts</h2>
-  <dl class="keys">
-   <dt><kbd>Click</kbd></dt><dd>Open or close a site</dd>
-   <dt><kbd>Right-click</kbd></dt><dd>Play/pause, reload, open in browser, settings</dd>
-   <dt><kbd>⌘</kbd> <kbd>−</kbd> / <kbd>⌘</kbd> <kbd>=</kbd></dt><dd>Zoom the open panel out or in</dd>
-   <dt><kbd>⌘</kbd> drag</dt><dd>Rearrange menu bar icons, or bring one out from behind the notch</dd>
-   <dt><kbd>▶︎❚❚</kbd></dt><dd>Media keys control whichever site played last</dd>
-  </dl>
- </section>
-
- <section id="why" class="prose">
+ <section class="why">
   <h2>Why it works when embeds don't</h2>
-  <p>Sites like YouTube Music refuse to load inside other web pages, so most "web app in a widget" tricks show a blank box. Perch doesn't embed anything. Each site runs in its own copy of Safari's engine, just like a browser tab, so it works the same as it does in Safari.</p>
-  <p>Each site keeps its own cookies and sign-in, kept on your Mac. Perch has no account, no server and no tracking.</p>
+  <div>
+   <p>Sites like YouTube Music refuse to load inside other web pages, so most "web app in a widget" tricks show a blank box. Perch doesn't embed anything. Each site runs in its own copy of Safari's engine, like a browser tab, so it works the same as it does in Safari.</p>
+   <p>Each site keeps its own cookies and sign-in, kept on your Mac. Perch has no account, no server and no tracking.</p>
+  </div>
  </section>
 
- <footer>Perch 0.1 · <a href="https://github.com/manish-basargekar/perch">Source on GitHub</a> · Some sites that need Chrome-only features or protected video (Spotify, Netflix) may not play.</footer>
+ <footer>
+  <span>Perch 0.1 · Sites that need Chrome-only features or protected video (Spotify, Netflix) may not play.</span>
+  <a href="https://github.com/manish-basargekar/perch">Source on GitHub</a>
+ </footer>
 </main>
+
+<script>
+const os = document.documentElement.dataset.os;
+const panel = document.getElementById('panel');
+const anchor = document.querySelector('.anchor');
+
+// Hang the panel from the highlighted icon (without JS it sits at the right edge).
+function placePanel() {
+  const r = anchor.getBoundingClientRect(), host = panel.parentElement.getBoundingClientRect(), w = panel.offsetWidth;
+  const cx = r.left + r.width / 2 - host.left;
+  const left = Math.max(12, Math.min(cx - w / 2, host.width - w - 12));
+  panel.style.setProperty('--x', left + 'px');
+  panel.style.setProperty('--ox', (cx - left) + 'px');
+  panel.classList.add('placed');
+}
+placePanel();
+addEventListener('resize', placePanel);
+
+// The icon works like Perch's own: click to drop the panel, click again to close it.
+// On load it starts closed and drops in, so the first thing a visitor sees is the app's gesture.
+function setOpen(open) {
+  panel.dataset.state = open ? 'open' : 'closed';
+  anchor.setAttribute('aria-expanded', open);
+}
+setOpen(false);
+setTimeout(() => setOpen(true), 250);
+anchor.addEventListener('click', () => setOpen(panel.dataset.state !== 'open'));
+
+// Not on a Mac: say so plainly, and help get the link to one.
+const msg = document.querySelector('[data-msg]');
+const send = document.querySelector('[data-send]');
+const label = send.querySelector('.btn-label');
+if (os === 'ios') {
+  msg.innerHTML = "<strong>Perch is a Mac app.</strong> It lives in your Mac's menu bar, not on iPhone or iPad. Send this page to your Mac with AirDrop or Messages and download it there.";
+  if (navigator.share) label.textContent = 'Send to my Mac';
+} else if (os === 'android') {
+  msg.innerHTML = '<strong>Perch is a Mac app.</strong> It runs on Macs with macOS 14 or later, not on Android. Open this page on a Mac to download it.';
+  if (navigator.share) label.textContent = 'Share link';
+} else if (os === 'windows' || os === 'linux') {
+  msg.innerHTML = `<strong>Perch is Mac only.</strong> It's built on macOS's own menu bar and web engine, so there's no ${os === 'windows' ? 'Windows' : 'Linux'} version. Open this page on a Mac with macOS 14 or later to download it.`;
+}
+send.addEventListener('click', async () => {
+  const url = location.href.split('#')[0];
+  if (navigator.share && (os === 'ios' || os === 'android')) {
+    try { await navigator.share({ title: 'Perch for Mac', text: 'Perch puts any website in your Mac menu bar.', url }); } catch {}
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    send.toggleAttribute('data-copied', true);
+    setTimeout(() => send.removeAttribute('data-copied'), 2000);
+  } catch { prompt('Copy this link:', url); }
+});
+
+// A live clock, like the real menu bar.
+const clock = () => new Date().toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+const tick = () => document.querySelectorAll('[data-clock]').forEach(el => el.textContent = clock());
+tick();
+setInterval(tick, 15000);
+</script>
 </body>
 </html>

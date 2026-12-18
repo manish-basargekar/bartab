@@ -1,0 +1,12 @@
+// Deploys site/ (the one-page website) to the personal Cloudflare account as static assets.
+//   npx wrangler deploy
+{
+  "name": "perch-site",
+  "compatibility_date": "2026-12-01",
+  "account_id": "1769ebce2390ecfbcb72ef1600b4d217",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "perch.madebymanish.com", "custom_domain": true }]
+}

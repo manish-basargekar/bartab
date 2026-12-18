@@ -52,10 +52,13 @@ struct SettingsView: View {
                 Gallery(store: store, add: add)
             }
         }
-        .tint(.perch)
+        .tint(.bartab)
     }
 
+    /// Adds a template, or selects it if that address is already added. A blank custom site is always new,
+    /// which is how you add the same site twice for two accounts.
     private func add(_ template: Site) {
+        if let same = store.existing(template.url) { selection = same.id; return }
         let site = template.fresh()
         store.sites.append(site)
         selection = site.id
@@ -92,7 +95,7 @@ struct Gallery: View {
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 10)], spacing: 10) {
                     ForEach(templates) { t in
-                        card(t, added: store.sites.contains { $0.url == t.url })
+                        card(t, added: store.existing(t.url) != nil)
                     }
                     card(Site(name: "Any website", url: "", icon: "globe"), added: false)
                 }
@@ -149,7 +152,7 @@ struct SiteForm: View {
                         } label: {
                             Image(nsImage: barIcon(name)).renderingMode(.template)
                                 .frame(width: 30, height: 30)
-                                .background(site.icon == name ? Color.perch.opacity(0.25) : .clear,
+                                .background(site.icon == name ? Color.bartab.opacity(0.25) : .clear,
                                             in: RoundedRectangle(cornerRadius: 6))
                                 .contentShape(Rectangle())
                         }

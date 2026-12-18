@@ -1,4 +1,4 @@
-// Perch: pin any website to the Mac menu bar.
+// Bartab: pin any website to the Mac menu bar.
 // Each site gets its own menu bar icon and a popover showing the page in a WKWebView, with its own
 // cookies. It's a native web view, not an iframe, so sites that refuse to be embedded still work.
 import AppKit
@@ -46,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        openSettings()   // opening Perch again from Finder or Spotlight shows Settings
+        openSettings()   // opening Bartab again from Finder or Spotlight shows Settings
         return false
     }
 
@@ -63,11 +63,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             bar.remove()
             bars[id] = nil
         }
-        // With no sites there'd be nothing to click, so show Perch's own icon, which opens Settings.
+        // With no sites there'd be nothing to click, so show Bartab's own icon, which opens Settings.
         if store.sites.isEmpty, fallback == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = barIcon("square.grid.2x2")
-            item.button?.toolTip = "Perch"
+            item.button?.toolTip = "Bartab"
             item.button?.target = self
             item.button?.action = #selector(openSettingsAction)
             fallback = item
@@ -104,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let login = ActionItem("Open at Login") { Self.toggleLogin() }
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
-        menu.addItem(ActionItem("Quit Perch", key: "q") { NSApp.terminate(nil) })
+        menu.addItem(ActionItem("Quit Bartab", key: "q") { NSApp.terminate(nil) })
 
         bar.item.menu = menu
         bar.item.button?.performClick(nil)
@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         app.addItem(ActionItem("Zoom In", key: "=") { [weak self] in self?.zoom(0.05) })
         app.addItem(ActionItem("Zoom Out", key: "-") { [weak self] in self?.zoom(-0.05) })
         app.addItem(ActionItem("Default Zoom", key: "0") { [weak self] in self?.zoom(nil) })
-        app.addItem(ActionItem("Quit Perch", key: "q") { NSApp.terminate(nil) })
+        app.addItem(ActionItem("Quit Bartab", key: "q") { NSApp.terminate(nil) })
         appItem.submenu = app
 
         let editItem = NSMenuItem()
@@ -171,12 +171,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         w.makeKeyAndOrderFront(nil)
     }
 
-    /// Adds the picked templates (skipping ones already added), then opens the first so it's clear where it lives.
+    /// Adds the picked sites, skipping any address already added (or picked twice), then opens the first
+    /// so it's clear where it lives.
     private func finishWelcome(_ picked: [Site]) {
         UserDefaults.standard.set(true, forKey: "onboarded")
         welcomeWindow?.close()
         welcomeWindow = nil
-        let new = picked.filter { t in !store.sites.contains { $0.url == t.url } }.map { $0.fresh() }
+        var new: [Site] = []
+        for t in picked where store.existing(t.url) == nil && !new.contains(where: { siteKey($0.url) == siteKey(t.url) }) {
+            new.append(t.fresh())
+        }
         store.sites.append(contentsOf: new)
         if let first = new.first ?? store.sites.first, let bar = bars[first.id] {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { bar.show() }
@@ -190,7 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let host = NSHostingController(rootView: SettingsView(store: store, selection: select))
             host.sizingOptions = []
             let w = NSWindow(contentViewController: host)
-            w.title = "Perch"
+            w.title = "Bartab"
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.setContentSize(NSSize(width: 780, height: 560))
             w.isReleasedWhenClosed = false

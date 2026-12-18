@@ -1,4 +1,4 @@
-# Perch: notes for agents
+# Bartab: notes for agents
 
 Pin any website to the menu bar. Grew out of `../ytm-bar` (YouTube Music only) on 2026-12-18;
 meant to be shared as a zip, so the README is written for friends installing it.
@@ -13,13 +13,13 @@ meant to be shared as a zip, so the README is written for friends installing it.
   drawn, the rest are SF Symbols), `Shots.swift` (test mode), `Onboarding.swift` (first-run welcome:
   intro, pick templates, how-to + open at login; shown until UserDefaults `onboarded` is true).
 - `site/` is the one-page website (plain HTML/CSS on the ui-foundations reset and tokens). Its
-  download button links `site/Perch.zip`, which `./build.sh` refreshes; commit it with releases.
+  download button links `site/Bartab.zip`, which `./build.sh` refreshes; commit it with releases.
 - Settings edits go through `SiteStore.sites`; its `didSet` saves and calls `AppDelegate.sync()`,
   which calls `SiteBar.apply` with the new Site. Change a site only through the store.
 - Media: `mediaHookJS` wraps `navigator.mediaSession.setActionHandler` so media keys can call the
   page's own handlers. A template can override with CSS selectors in `controls` (YouTube Music does).
-- Verify without clicking: `Perch --shots <dir>` loads every template signed out and saves PNGs;
-  `Perch --settings` opens Settings; `Perch --onboarding <0-2>` opens the welcome at a step; `Perch --show "<site name>"` opens that site's panel.
+- Verify without clicking: `Bartab --shots <dir>` loads every template signed out and saves PNGs;
+  `Bartab --settings` opens Settings; `Bartab --onboarding <0-2>` opens the welcome at a step; `Bartab --show "<site name>"` opens that site's panel.
 - Not signed with a Developer ID (none on this Mac), so friends need Privacy & Security → Open
   Anyway once. Notarizing needs the $99/yr Apple Developer Program.
 - Commit or publish only when Manish asks.

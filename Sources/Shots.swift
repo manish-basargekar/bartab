@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-/// `Perch --shots <dir>`: loads every template signed out, at its own size, zoom and identity,
+/// `Bartab --shots <dir>`: loads every template signed out, at its own size, zoom and identity,
 /// and saves a PNG of each. For checking that templates still load. Exits when done.
 @MainActor
 enum Shots {

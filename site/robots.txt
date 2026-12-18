@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://perch.madebymanish.com/sitemap.xml
+Sitemap: https://bartab.madebymanish.com/sitemap.xml

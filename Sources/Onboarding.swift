@@ -2,17 +2,36 @@ import SwiftUI
 import ServiceManagement
 
 extension Color {
-    /// International Orange (aerospace), #FF4F00: Perch's accent everywhere.
-    static let perch = Color(.sRGB, red: 1, green: 79 / 255, blue: 0)
+    /// International Orange (aerospace), #FF4F00: Bartab's accent everywhere.
+    static let bartab = Color(.sRGB, red: 1, green: 79 / 255, blue: 0)
 }
 
-/// First-run welcome: what Perch is, pick sites, how to use it. `finish` gets the chosen templates.
+/// First-run welcome: what Bartab is, pick sites, how to use it. `finish` gets the chosen templates.
 struct Onboarding: View {
     var finish: ([Site]) -> Void
     var startStep = 0   // `--onboarding <step>` opens at a step, for screenshots
     @State private var step = 0
     @State private var picked: Set<String> = ["YouTube Music"]
     @State private var atLogin = SMAppService.mainApp.status == .enabled
+    @State private var custom = ""
+    @FocusState private var customFocused: Bool
+
+    /// The typed address as a site, unless it's empty, not an address, or one of the templates.
+    private var customPick: Site? {
+        guard let site = customSite(custom) else { return nil }
+        return templates.contains { siteKey($0.url) == siteKey(site.url) } ? nil : site
+    }
+    /// A typed address that matches a template ticks that template instead.
+    private var customTemplate: Site? {
+        guard let site = customSite(custom) else { return nil }
+        return templates.first { siteKey($0.url) == siteKey(site.url) }
+    }
+    private var chosen: [Site] {
+        var list = templates.filter { picked.contains($0.name) }
+        if let t = customTemplate, !picked.contains(t.name) { list.append(t) }
+        if let c = customPick { list.append(c) }
+        return list
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,27 +58,27 @@ struct Onboarding: View {
                 Button(primaryTitle) { next() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
-                    .disabled(step == 1 && picked.isEmpty)
+                    .disabled(step == 1 && chosen.isEmpty)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
         }
         .frame(width: 600, height: 540)
-        .tint(.perch)
+        .tint(.bartab)
         .onAppear { step = startStep }
     }
 
     private var primaryTitle: String {
         switch step {
         case 0: "Get Started"
-        case 1: picked.count == 1 ? "Add 1 Site" : "Add \(picked.count) Sites"
+        case 1: chosen.count == 1 ? "Add 1 Site" : "Add \(chosen.count) Sites"
         default: "Done"
         }
     }
 
     private func next() {
         if step < 2 { step += 1; return }
-        finish(templates.filter { picked.contains($0.name) })
+        finish(chosen)
     }
 
     // MARK: steps
@@ -68,7 +87,7 @@ struct Onboarding: View {
         VStack(spacing: 18) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
             VStack(spacing: 6) {
-                Text("Welcome to Perch").font(.largeTitle.weight(.semibold))
+                Text("Welcome to Bartab").font(.largeTitle.weight(.semibold))
                 Text("Put any website in your menu bar, one click away.")
                     .font(.title3).foregroundStyle(.secondary)
             }
@@ -87,9 +106,10 @@ struct Onboarding: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Pick your sites").font(.title.weight(.semibold))
-                Text("You can add any other address later in Settings.").foregroundStyle(.secondary)
+                Text("Tick a few, or type any address below. You can add more later in Settings.").foregroundStyle(.secondary)
             }
             ScrollView {
+                VStack(spacing: 8) {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                     ForEach(templates) { t in
                         let on = picked.contains(t.name)
@@ -101,18 +121,46 @@ struct Onboarding: View {
                                 Text(t.name).lineLimit(1)
                                 Spacer(minLength: 0)
                                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(on ? Color.perch : Color.secondary.opacity(0.5))
+                                    .foregroundStyle(on ? Color.bartab : Color.secondary.opacity(0.5))
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 9)
-                            .background(on ? Color.perch.opacity(0.12) : Color.primary.opacity(0.05),
+                            .background(on ? Color.bartab.opacity(0.12) : Color.primary.opacity(0.05),
                                         in: RoundedRectangle(cornerRadius: 9))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 }
+                customField
+                }
             }
+        }
+    }
+
+    private var customField: some View {
+        let note: String? = custom.trimmingCharacters(in: .whitespaces).isEmpty ? nil
+            : customTemplate.map { "That's \($0.name), already in the list." }
+            ?? (customPick == nil ? "Type a full address, like linear.app" : nil)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Image(systemName: "globe").frame(width: 24, height: 24)
+                    .foregroundStyle(customPick != nil ? Color.bartab : Color.primary)
+                TextField("Any other site, like linear.app", text: $custom)
+                    .textFieldStyle(.plain)
+                    .focused($customFocused)
+                    .onSubmit { if !chosen.isEmpty { next() } }
+                if customPick != nil {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.bartab)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .background(customPick != nil ? Color.bartab.opacity(0.12) : Color.primary.opacity(0.05),
+                        in: RoundedRectangle(cornerRadius: 9))
+            .overlay(RoundedRectangle(cornerRadius: 9)
+                .strokeBorder(customFocused ? Color.bartab.opacity(0.6) : .clear, lineWidth: 1))
+            Text(note ?? " ").font(.callout).foregroundStyle(.secondary)
         }
     }
 
@@ -128,19 +176,19 @@ struct Onboarding: View {
             Divider()
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Open Perch at login")
+                    Text("Open Bartab at login")
                     Text("So your sites are in the menu bar every time you start your Mac.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Toggle("Open Perch at login", isOn: $atLogin).labelsHidden()
+                Toggle("Open Bartab at login", isOn: $atLogin).labelsHidden()
             }
             .toggleStyle(.switch)
             .onChange(of: atLogin) { _, on in
                 do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
                 catch { atLogin = SMAppService.mainApp.status == .enabled }
             }
-            Text("Open Settings again by right-clicking any icon, or by opening Perch from Applications.")
+            Text("Open Settings again by right-clicking any icon, or by opening Bartab from Applications.")
                 .font(.callout).foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
@@ -150,7 +198,7 @@ struct Onboarding: View {
 
     private func point(_ symbol: String, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).font(.title2).frame(width: 30).foregroundStyle(Color.perch)
+            Image(systemName: symbol).font(.title2).frame(width: 30).foregroundStyle(Color.bartab)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.semibold)
                 Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

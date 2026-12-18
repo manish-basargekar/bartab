@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds Perch.app (Apple Silicon + Intel) into build/, installs it to ~/Applications, and zips it
-# into dist/Perch.zip for sharing. Needs only the Command Line Tools.
+# Builds Bartab.app (Apple Silicon + Intel) into build/, installs it to ~/Applications, and zips it
+# into dist/Bartab.zip for sharing. Needs only the Command Line Tools.
 #   ./build.sh          build, install, zip
 #   ./build.sh --fast   this Mac's architecture only, no zip
 set -euo pipefail
@@ -10,27 +10,27 @@ FLAGS=(-O -swift-version 5 -framework WebKit -framework MediaPlayer -framework S
 
 mkdir -p build dist
 if [ "${1:-}" = "--fast" ]; then
-  swiftc "${FLAGS[@]}" -target arm64-apple-macos14.0 Sources/*.swift -o build/Perch
+  swiftc "${FLAGS[@]}" -target arm64-apple-macos14.0 Sources/*.swift -o build/Bartab
 else
-  swiftc "${FLAGS[@]}" -target arm64-apple-macos14.0 Sources/*.swift -o build/Perch-arm64
-  swiftc "${FLAGS[@]}" -target x86_64-apple-macos14.0 Sources/*.swift -o build/Perch-x86_64
-  lipo -create build/Perch-arm64 build/Perch-x86_64 -output build/Perch
+  swiftc "${FLAGS[@]}" -target arm64-apple-macos14.0 Sources/*.swift -o build/Bartab-arm64
+  swiftc "${FLAGS[@]}" -target x86_64-apple-macos14.0 Sources/*.swift -o build/Bartab-x86_64
+  lipo -create build/Bartab-arm64 build/Bartab-x86_64 -output build/Bartab
 fi
 
-APP="build/Perch.app"
+APP="build/Bartab.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp build/Perch "$APP/Contents/MacOS/Perch"
+cp build/Bartab "$APP/Contents/MacOS/Bartab"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>me.mnsh.perch</string>
-  <key>CFBundleName</key><string>Perch</string>
-  <key>CFBundleDisplayName</key><string>Perch</string>
-  <key>CFBundleExecutable</key><string>Perch</string>
+  <key>CFBundleIdentifier</key><string>me.mnsh.bartab</string>
+  <key>CFBundleName</key><string>Bartab</string>
+  <key>CFBundleDisplayName</key><string>Bartab</string>
+  <key>CFBundleExecutable</key><string>Bartab</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -43,14 +43,14 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign --force --sign - "$APP"
 
-pkill -x Perch 2>/dev/null || true
-rm -rf "$HOME/Applications/Perch.app"
-cp -R "$APP" "$HOME/Applications/Perch.app"
-echo "installed ~/Applications/Perch.app"
+pkill -x Bartab 2>/dev/null || true
+rm -rf "$HOME/Applications/Bartab.app"
+cp -R "$APP" "$HOME/Applications/Bartab.app"
+echo "installed ~/Applications/Bartab.app"
 
 if [ "${1:-}" != "--fast" ]; then
-  rm -f dist/Perch.zip
-  ditto -c -k --keepParent "$APP" dist/Perch.zip
-  cp dist/Perch.zip site/Perch.zip   # the site's download button links here
-  echo "zipped dist/Perch.zip ($(du -h dist/Perch.zip | cut -f1)), copied to site/"
+  rm -f dist/Bartab.zip
+  ditto -c -k --keepParent "$APP" dist/Bartab.zip
+  cp dist/Bartab.zip site/Bartab.zip   # the site's download button links here
+  echo "zipped dist/Bartab.zip ($(du -h dist/Bartab.zip | cut -f1)), copied to site/"
 fi

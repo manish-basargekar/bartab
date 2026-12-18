@@ -47,6 +47,25 @@ func normalizedURL(_ text: String) -> String {
     return "https://" + t
 }
 
+/// What makes two addresses the same site: scheme, "www.", case and a trailing slash don't count.
+func siteKey(_ url: String) -> String {
+    var s = normalizedURL(url).lowercased()
+    if let r = s.range(of: "://") { s = String(s[r.upperBound...]) }
+    if s.hasPrefix("www.") { s.removeFirst(4) }
+    while s.hasSuffix("/") { s.removeLast() }
+    return s
+}
+
+/// A site for an address the user typed, named after its domain ("app.linear.app" → "Linear").
+func customSite(_ text: String) -> Site? {
+    let url = normalizedURL(text)
+    guard let host = URL(string: url)?.host?.lowercased(), host.contains(".") else { return nil }
+    let labels = host.split(separator: ".")
+    let domain = labels[labels.count - 2]
+    let name = domain.prefix(1).uppercased() + domain.dropFirst()
+    return Site(name: name, url: url, icon: "globe")
+}
+
 let templates: [Site] = [
     Site(name: "YouTube Music", url: "https://music.youtube.com", icon: "ring", width: 340, height: 540, zoom: 0.8,
          media: true, controls: Controls(play: "#play-pause-button", next: ".next-button", prev: ".previous-button")),
@@ -75,9 +94,15 @@ final class SiteStore {
 
     init() {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Perch", isDirectory: true)
+            .appendingPathComponent("Bartab", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         file = dir.appendingPathComponent("sites.json")
+        // Bartab used to be called Perch: bring its site list across once. Sign-ins don't carry
+        // over, because the new bundle id gets its own web storage.
+        let old = dir.deletingLastPathComponent().appendingPathComponent("Perch/sites.json")
+        if !FileManager.default.fileExists(atPath: file.path), FileManager.default.fileExists(atPath: old.path) {
+            try? FileManager.default.copyItem(at: old, to: file)
+        }
         if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([Site].self, from: data) {
             sites = saved
         } else {
@@ -92,4 +117,10 @@ final class SiteStore {
     }
 
     func index(of id: UUID) -> Int? { sites.firstIndex { $0.id == id } }
+
+    /// The site already added for this address, if any.
+    func existing(_ url: String) -> Site? {
+        let key = siteKey(url)
+        return key.isEmpty ? nil : sites.first { siteKey($0.url) == key }
+    }
 }

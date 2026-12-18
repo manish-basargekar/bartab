@@ -1,4 +1,4 @@
-// Draws Perch's app icon and writes Resources/AppIcon.icns.
+// Draws Bartab's app icon and writes Resources/AppIcon.icns.
 // Run from the project folder: swift tools/make-icon.swift
 // A dark squircle with a menu bar across the top and a panel hanging from one of its icons.
 import AppKit

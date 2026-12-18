@@ -12,7 +12,7 @@ let mediaHookJS = """
     ms.setActionHandler = (a, h) => { H[a] = h; try { return orig(a, h); } catch (e) {} };
   }
   const media = () => { const all = [...document.querySelectorAll('video,audio')]; return all.find(e => !e.paused) || all[0]; };
-  window.__perch = (cmd) => {
+  window.__bartab = (cmd) => {
     const m = media();
     if (cmd === 'toggle') {
       if (m && !m.paused) { H.pause ? H.pause({ action: 'pause' }) : m.pause(); }
@@ -22,7 +22,7 @@ let mediaHookJS = """
     if (cmd === 'next' && H.nexttrack) H.nexttrack({ action: 'nexttrack' });
     if (cmd === 'prev' && H.previoustrack) H.previoustrack({ action: 'previoustrack' });
   };
-  window.__perchState = () => {
+  window.__bartabState = () => {
     const m = media(), md = ms && ms.metadata;
     return JSON.stringify({ t: md ? md.title : '', a: md ? md.artist : '', p: !!(m && !m.paused),
       d: m && isFinite(m.duration) ? m.duration : 0, c: m ? m.currentTime : 0 });
@@ -151,7 +151,7 @@ final class SiteBar: NSObject, WKNavigationDelegate, WKUIDelegate {
         if let selector {
             web.evaluateJavaScript("document.querySelector('\(selector)')?.click()", completionHandler: nil)
         } else {
-            web.evaluateJavaScript("window.__perch && window.__perch('\(cmd)')", completionHandler: nil)
+            web.evaluateJavaScript("window.__bartab && window.__bartab('\(cmd)')", completionHandler: nil)
         }
     }
 
@@ -169,7 +169,7 @@ final class SiteBar: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 
     private func poll() {
-        web.evaluateJavaScript("window.__perchState ? window.__perchState() : ''") { [weak self] result, _ in
+        web.evaluateJavaScript("window.__bartabState ? window.__bartabState() : ''") { [weak self] result, _ in
             MainActor.assumeIsolated {
                 guard let self, let s = result as? String, let data = s.data(using: .utf8),
                       let np = try? JSONDecoder().decode(NowPlaying.self, from: data) else { return }

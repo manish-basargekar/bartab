@@ -3,7 +3,7 @@
 {
   "name": "perch-site",
   "compatibility_date": "2026-12-01",
-  "account_id": "1769ebce2390ecfbcb72ef1600b4d217",
+  "account_id": "971e538b0f00f3d0d67248d0d53f3b1d",
   "assets": {
     "directory": "./site",
     "not_found_handling": "single-page-application"

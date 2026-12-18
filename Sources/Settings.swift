@@ -52,6 +52,7 @@ struct SettingsView: View {
                 Gallery(store: store, add: add)
             }
         }
+        .tint(.perch)
     }
 
     private func add(_ template: Site) {
@@ -148,7 +149,7 @@ struct SiteForm: View {
                         } label: {
                             Image(nsImage: barIcon(name)).renderingMode(.template)
                                 .frame(width: 30, height: 30)
-                                .background(site.icon == name ? Color.accentColor.opacity(0.25) : .clear,
+                                .background(site.icon == name ? Color.perch.opacity(0.25) : .clear,
                                             in: RoundedRectangle(cornerRadius: 6))
                                 .contentShape(Rectangle())
                         }

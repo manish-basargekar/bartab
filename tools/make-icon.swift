@@ -25,8 +25,9 @@ func draw(_ px: Int) -> Data {
     NSColor.black.setFill()
     shape.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(colors: [NSColor(srgbRed: 0.25, green: 0.23, blue: 0.52, alpha: 1),
-                        NSColor(srgbRed: 0.09, green: 0.09, blue: 0.20, alpha: 1)])!
+    // International Orange (aerospace) #FF4F00, a touch lighter at the top.
+    NSGradient(colors: [NSColor(srgbRed: 1.0, green: 0.42, blue: 0.12, alpha: 1),
+                        NSColor(srgbRed: 0.93, green: 0.27, blue: 0.0, alpha: 1)])!
         .draw(in: shape, angle: -90)
 
     shape.addClip()
@@ -62,9 +63,9 @@ func draw(_ px: Int) -> Data {
     ctx.endTransparencyLayer()
     NSGraphicsContext.restoreGraphicsState()
     // Content lines inside the panel.
-    NSColor(srgbRed: 0.25, green: 0.23, blue: 0.52, alpha: 0.9).setFill()
+    NSColor(srgbRed: 1.0, green: 0.31, blue: 0.0, alpha: 1).setFill()
     NSBezierPath(roundedRect: NSRect(x: 410, y: 520, width: 400, height: 160), xRadius: 28, yRadius: 28).fill()
-    NSColor(srgbRed: 0.25, green: 0.23, blue: 0.52, alpha: 0.28).setFill()
+    NSColor(srgbRed: 1.0, green: 0.31, blue: 0.0, alpha: 0.25).setFill()
     for (y, w) in [(450.0, 340.0), (390.0, 260.0), (330.0, 300.0)] {
         NSBezierPath(roundedRect: NSRect(x: 410, y: y, width: w, height: 30), xRadius: 15, yRadius: 15).fill()
     }

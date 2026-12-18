@@ -1,6 +1,11 @@
 import SwiftUI
 import ServiceManagement
 
+extension Color {
+    /// International Orange (aerospace), #FF4F00: Perch's accent everywhere.
+    static let perch = Color(.sRGB, red: 1, green: 79 / 255, blue: 0)
+}
+
 /// First-run welcome: what Perch is, pick sites, how to use it. `finish` gets the chosen templates.
 struct Onboarding: View {
     var finish: ([Site]) -> Void
@@ -33,12 +38,14 @@ struct Onboarding: View {
                 if step > 0 { Button("Back") { step -= 1 } }
                 Button(primaryTitle) { next() }
                     .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.borderedProminent)
                     .disabled(step == 1 && picked.isEmpty)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
         }
         .frame(width: 600, height: 540)
+        .tint(.perch)
         .onAppear { step = startStep }
     }
 
@@ -94,11 +101,11 @@ struct Onboarding: View {
                                 Text(t.name).lineLimit(1)
                                 Spacer(minLength: 0)
                                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(on ? Color.accentColor : Color.secondary.opacity(0.5))
+                                    .foregroundStyle(on ? Color.perch : Color.secondary.opacity(0.5))
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 9)
-                            .background(on ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.05),
+                            .background(on ? Color.perch.opacity(0.12) : Color.primary.opacity(0.05),
                                         in: RoundedRectangle(cornerRadius: 9))
                             .contentShape(Rectangle())
                         }
@@ -143,7 +150,7 @@ struct Onboarding: View {
 
     private func point(_ symbol: String, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).font(.title2).frame(width: 30).foregroundStyle(Color.accentColor)
+            Image(systemName: symbol).font(.title2).frame(width: 30).foregroundStyle(Color.perch)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.semibold)
                 Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

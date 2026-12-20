@@ -33,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Shots.run(into: URL(fileURLWithPath: args[i + 1]))
             return
         }
+        if let i = args.firstIndex(of: "--grab"), i + 1 < args.count {
+            Grab.run(URL(fileURLWithPath: args[i + 1]))
+            return
+        }
         buildMainMenu()
         setUpRemoteCommands()
         store.onChange = { [weak self] in self?.sync() }

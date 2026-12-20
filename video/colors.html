@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bartab film: colour and type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@500;600&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Geist+Mono:wght@500&family=Geist:wght@500;600;800&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;800&family=Inter:wght@500;600;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;background:#e9e6e2;color:#1d1b19;padding:40px;-webkit-font-smoothing:antialiased}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+p.lead{margin-top:6px;color:#6b6560;font-size:15px;max-width:80ch;line-height:1.5}
+.grid{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:24px}
+figure{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+figcaption{padding:14px 18px 16px;font-size:14px;line-height:1.45}
+figcaption b{font-size:16px;display:block}
+figcaption .ref{font-size:12px;color:#8a837d;margin:1px 0 6px}
+figcaption span{color:#5d5752}
+.meta{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.swatches{display:flex;gap:5px}
+.swatches i{width:20px;height:20px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.fonts{font-size:12px;color:#6b6560}
+.frame{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:32/9}
+.shot{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:15px;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:0 9px;font-size:7.5px;font-weight:600}
+.bar svg{width:9px;height:9px}
+.panel{position:absolute;right:22px;top:20px;width:80px;height:62px;border-radius:7px;box-shadow:0 8px 20px rgba(0,0,0,.22);padding:7px;display:flex;flex-direction:column;gap:4px}
+.panel i{display:block;height:5px;border-radius:3px;opacity:.5}
+.cap{margin-top:auto;padding:0 16px 16px;line-height:1}
+.end{align-items:center;justify-content:center;text-align:center}
+.end .name{margin-top:7px;line-height:1}
+.end .tag{margin-top:6px;font-size:12.5px}
+.end .url{margin-top:10px;font-size:8.5px;opacity:.75}
+</style>
+</head>
+<body>
+<h1>Bartab launch film: colour and type</h1>
+<p class="lead">Twelve directions. Each shows the caption shot (left) and the end card (right) in its palette and fonts, with the app icon recoloured to match. All fonts are free (Google Fonts) or ship with macOS.</p>
+<div class="grid" id="grid"></div>
+<script>
+// d = display font (caption + name), b = body font (tagline, url)
+const combos = [
+  {name:"Gulf racing", ref:"Gulf Oil livery: powder blue + orange", why:"The most famous blue-and-orange pairing there is. Fast, sunny, nostalgic.",
+   bg:"#9FD2EE", ink:"#0E2A47", acc:"#F57F20", end:"#F57F20", endInk:"#0E2A47", sub:"#0E2A47",
+   d:{f:"'Archivo Black'",w:400,ls:"-.02em",cap:28,name:40}, b:"'Archivo'", fonts:"Archivo Black + Archivo", sw:["#9FD2EE","#F57F20","#0E2A47"]},
+  {name:"Penguin paperback", ref:"Penguin Books: orange band, white, Gill Sans", why:"Bookish and honest. Orange as a band of colour with clean white type.",
+   bg:"#F26B21", ink:"#FFFFFF", acc:"#FFFFFF", accInk:"#F26B21", end:"#FFFFFF", endInk:"#F26B21", sub:"#1d1b19",
+   d:{f:"'Gill Sans','Gill Sans MT'",w:600,ls:"-.01em",cap:28,name:42}, b:"'Gill Sans','Gill Sans MT'", fonts:"Gill Sans (macOS)", sw:["#F26B21","#FFFFFF","#1d1b19"]},
+  {name:"Hermès box", ref:"Hermès: orange box, brown ribbon", why:"Luxury warmth: orange with chocolate brown instead of black, and an elegant serif.",
+   bg:"#F37021", ink:"#3E2416", acc:"#3E2416", end:"#3E2416", endInk:"#F37021", sub:"#F6E6D6",
+   d:{f:"'Instrument Serif'",w:400,ls:"-.01em",cap:32,name:48}, b:"'Inter'", fonts:"Instrument Serif + Inter", sw:["#F37021","#3E2416","#F6E6D6"]},
+  {name:"Teal & orange", ref:"The film-grading look", why:"Cinema's favourite contrast. Deep teal ground, orange as the light.",
+   bg:"#0E4D52", ink:"#F4EFE6", acc:"#FF6B35", end:"#0E4D52", endInk:"#FF6B35", sub:"#F4EFE6",
+   d:{f:"'Space Grotesk'",w:700,ls:"-.03em",cap:28,name:40}, b:"'Inter'", fonts:"Space Grotesk + Inter", sw:["#0E4D52","#FF6B35","#F4EFE6"]},
+  {name:"Terracotta & sage", ref:"2026 earthy interiors trend", why:"Soft and natural: sage ground, terracotta accent, a characterful serif.",
+   bg:"#B5C2A3", ink:"#2F3A2A", acc:"#C65D3B", end:"#F3EDE2", endInk:"#C65D3B", sub:"#2F3A2A",
+   d:{f:"'Fraunces'",w:800,ls:"-.03em",cap:28,name:40}, b:"'DM Sans'", fonts:"Fraunces + DM Sans", sw:["#B5C2A3","#C65D3B","#F3EDE2"]},
+  {name:"Hardware lab", ref:"Teenage Engineering-style aluminium + signal orange", why:"Machined grey, black type, one orange accent, a monospace for details. Very gadget.",
+   bg:"#D9D9D4", ink:"#111111", acc:"#FF5000", end:"#D9D9D4", endInk:"#111111", sub:"#111111",
+   d:{f:"'Inter Tight'",w:800,ls:"-.04em",cap:28,name:40}, b:"'JetBrains Mono'", fonts:"Inter Tight + JetBrains Mono", sw:["#D9D9D4","#FF5000","#111111"]},
+  {name:"Mac native", ref:"Apple product pages: white, graphite, system blue", why:"Looks like it belongs on a Mac: calm white, graphite text, one blue.",
+   bg:"#F5F5F7", ink:"#1D1D1F", acc:"#0071E3", end:"#FFFFFF", endInk:"#1D1D1F", sub:"#6E6E73",
+   d:{f:"-apple-system, BlinkMacSystemFont",w:700,ls:"-.03em",cap:28,name:42}, b:"-apple-system, BlinkMacSystemFont", fonts:"SF Pro (macOS system)", sw:["#F5F5F7","#0071E3","#1D1D1F"]},
+  {name:"Developer mono", ref:"Vercel / Geist look: black and white", why:"Pure contrast, no colour at all. Technical, confident, very dev-Twitter.",
+   bg:"#0A0A0A", ink:"#FAFAFA", acc:"#FAFAFA", accInk:"#0A0A0A", end:"#0A0A0A", endInk:"#FAFAFA", sub:"#A1A1A1",
+   d:{f:"'Geist'",w:800,ls:"-.05em",cap:28,name:42}, b:"'Geist Mono'", fonts:"Geist + Geist Mono", sw:["#0A0A0A","#FAFAFA","#A1A1A1"]},
+  {name:"Night indigo", ref:"Linear-style dark UI with a violet glow", why:"Dark, precise, product-led. Violet accent reads as software.",
+   bg:"#0B0C10", ink:"#F7F8F8", acc:"#5E6AD2", end:"#0B0C10", endInk:"#F7F8F8", sub:"#8A8F98",
+   d:{f:"'Inter'",w:600,ls:"-.04em",cap:28,name:40}, b:"'Inter'", fonts:"Inter Display", sw:["#0B0C10","#5E6AD2","#F7F8F8"]},
+  {name:"Butter & ink", ref:"Editorial: butter yellow + ink blue", why:"Warm, friendly, magazine-like. Big serif headline, quiet sans.",
+   bg:"#FFE68A", ink:"#1B2B6B", acc:"#1B2B6B", end:"#1B2B6B", endInk:"#FFE68A", sub:"#FFFFFF",
+   d:{f:"'Instrument Serif'",w:400,ls:"-.01em",cap:32,name:48,it:true}, b:"'Geist'", fonts:"Instrument Serif italic + Geist", sw:["#FFE68A","#1B2B6B","#FFFFFF"]},
+  {name:"Lilac & forest", ref:"Soft-complement fashion palette", why:"Fresh and a bit playful: lilac ground, deep green type and accents.",
+   bg:"#CFC2FF", ink:"#0F3D2E", acc:"#0F3D2E", end:"#0F3D2E", endInk:"#CFC2FF", sub:"#FFFFFF",
+   d:{f:"'Bricolage Grotesque'",w:800,ls:"-.04em",cap:28,name:42}, b:"'Bricolage Grotesque'", fonts:"Bricolage Grotesque", sw:["#CFC2FF","#0F3D2E","#FFFFFF"]},
+  {name:"Swiss cobalt", ref:"International Typographic Style", why:"Cobalt blue on warm paper, Helvetica. Clean, timeless, poster-like.",
+   bg:"#F3EFE6", ink:"#0038FF", acc:"#0038FF", end:"#0038FF", endInk:"#F3EFE6", sub:"#F3EFE6",
+   d:{f:"'Helvetica Neue', Helvetica",w:700,ls:"-.035em",cap:28,name:42}, b:"'Helvetica Neue', Helvetica", fonts:"Helvetica Neue (macOS)", sw:["#F3EFE6","#0038FF"]},
+];
+// the Bartab icon redrawn in each palette: rounded square, a little window with a menu-bar strip
+// when the accent is the end card's own background, draw the icon in the end card's ink instead
+const icon = (c) => {
+  const bg = c.acc === c.end ? c.endInk : c.acc;
+  const fg = bg === c.endInk ? c.end : (c.accInk || "#fff");
+  return `<svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="${bg}"/><rect x="9" y="10" width="22" height="20" rx="3" fill="${fg}"/><rect x="9" y="10" width="22" height="5" rx="2" fill="${bg}" opacity=".55"/></svg>`;
+};
+const g = document.getElementById("grid");
+for (const c of combos) {
+  const d = c.d;
+  const disp = `font-family:${d.f},sans-serif;font-weight:${d.w};letter-spacing:${d.ls};${d.it?'font-style:italic;':''}`;
+  g.insertAdjacentHTML("beforeend", `
+  <figure>
+    <div class="frame">
+      <div class="shot" style="background:${c.bg};color:${c.ink}">
+        <div class="bar" style="background:rgba(127,127,127,.12);color:${c.ink};font-family:${c.b},sans-serif">
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6.2 14 10 8 13.8Z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 20 20"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Fri 9:41</span>
+        </div>
+        <div class="panel" style="background:#fff"><i style="background:${c.acc};width:60%"></i><i style="background:#999;width:85%"></i><i style="background:#999;width:70%"></i></div>
+        <div class="cap" style="${disp}font-size:${d.cap}px">Close it.<br>The music keeps playing.</div>
+      </div>
+      <div class="shot end" style="background:${c.end};color:${c.endInk}">
+        ${icon(c)}
+        <div class="name" style="${disp}font-size:${d.name}px">Bartab</div>
+        <div class="tag" style="color:${c.sub};font-family:${c.b},sans-serif;font-weight:500">Any website, one click away.</div>
+        <div class="url" style="color:${c.sub};font-family:${c.b},sans-serif;font-weight:500">bartab.madebymanish.com</div>
+      </div>
+    </div>
+    <figcaption><b>${c.name}</b><div class="ref">${c.ref}</div><span>${c.why}</span>
+      <div class="meta"><div class="swatches">${c.sw.map(s=>`<i style="background:${s}" title="${s}"></i>`).join("")}</div><div class="fonts">${c.fonts}</div></div>
+    </figcaption>
+  </figure>`);
+}
+</script>
+</body>
+</html>

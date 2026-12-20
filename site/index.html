@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bartab: put any website in your Mac menu bar</title>
-<meta name="description" content="Bartab is a free Mac app that pins any website to your menu bar: YouTube Music, ChatGPT, WhatsApp, Gmail and more. Each site gets its own icon and sign-in, and music keeps playing when you close it.">
+<title>Bartab: turn any website into a Mac menu bar app</title>
+<meta name="description" content="Bartab is a free, open-source Mac app that turns any website into a menu bar app: YouTube Music, ChatGPT, WhatsApp, Gmail and more. Each site gets its own icon and sign-in, and opens in a tiny Safari window.">
 <link rel="canonical" href="https://bartab.madebymanish.com/">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Manish">
-<meta name="theme-color" content="#ff4f00">
-<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1660d0">
+<link rel="icon" href="favicon.png?v=2" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bartab">
 <meta property="og:url" content="https://bartab.madebymanish.com/">
-<meta property="og:title" content="Bartab: put any website in your Mac menu bar">
-<meta property="og:description" content="A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing when you close it.">
+<meta property="og:title" content="Bartab: turn any website into a Mac menu bar app">
+<meta property="og:description" content="A free, open-source Mac app that turns any website into a menu bar app, with its own icon and its own sign-in.">
 <meta property="og:image" content="https://bartab.madebymanish.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bartab: an orange Mac desktop with a panel dropping from a menu bar icon, and the words Any website, one click away.">
+<meta property="og:image:alt" content="Bartab: a blue classic Mac desktop with a panel dropping from a menu bar icon, and the words Turn any website into a menu bar app.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bartab: put any website in your Mac menu bar">
-<meta name="twitter:description" content="A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing.">
+<meta name="twitter:title" content="Bartab: turn any website into a Mac menu bar app">
+<meta name="twitter:description" content="A free, open-source Mac app that turns any website into a menu bar app, with its own icon and its own sign-in.">
 <meta name="twitter:image" content="https://bartab.madebymanish.com/og.png">
 
 <script type="application/ld+json">
@@ -32,7 +32,7 @@
  "@type": "SoftwareApplication",
  "name": "Bartab",
  "url": "https://bartab.madebymanish.com/",
- "description": "Pin any website to your Mac menu bar. Each site gets its own icon, its own sign-in, and opens as a small panel.",
+ "description": "Turn any website into a Mac menu bar app. Each site gets its own icon, its own sign-in, and opens in a tiny Safari window.",
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "macOS 14 or later",
  "softwareVersion": "0.1",
@@ -61,7 +61,8 @@
 /* System
    - Font roles: --font-text for what you read, --font-ui for what you scan or press. Rules use roles, never families.
    - Every size and gap comes from the scales below (--space-N = N x 4px). Display sizes are fluid with clamp().
-   - Accent is International Orange (aerospace) #FF4F00, with dark text on it (white fails contrast).
+   - Accent is Aqua blue #1660D0 (early Mac OS X), with white text on it. The hero is drawn as a classic
+     Aqua desktop: blue gradient, soft light arcs, and a white menu bar with dark type.
    - Motion: --ease-out for everything that enters; UI under 300ms; only transform and opacity animate.
    - Allowed literals: 1-3px hairlines and nudges, the drawn menu bar and panel geometry, the step numerals, breakpoints. */
 
@@ -84,7 +85,7 @@ h1,h2,h3{text-wrap:balance}
  --font-text:var(--sans); --font-ui:var(--sans);
 
  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-base:17px; --fs-xl:20px; --fs-2xl:24px;
- --fs-display:clamp(52px,10vw,144px);
+ --fs-display:clamp(44px,7.5vw,104px);
  --fs-line:clamp(22px,3vw,32px);
  --lh-display:.9; --lh-snug:1.25; --lh-ui:1.4; --lh-body:1.55;
  --track-display:-.05em; --track-tight:-.02em;
@@ -95,30 +96,38 @@ h1,h2,h3{text-wrap:balance}
  --ease-out:cubic-bezier(.23,1,.32,1);
 
  --bg:#f6f5f2; --fg:#16161a; --muted:#6b6b73; --line:#e3e1dc; --card:#ffffff;
- --accent:#ff4f00; --on-accent:#140800;
+ --accent:#1660d0; --on-accent:#ffffff;
 }
 @media (prefers-color-scheme:dark){
- :root{--bg:#121216; --fg:#ececf1; --muted:#9a9aa6; --line:#2a2a32; --card:#1c1c22}
+ :root{--bg:#121216; --fg:#ececf1; --muted:#9a9aa6; --line:#2a2a32; --card:#1c1c22; --accent:#5aa2ff; --on-accent:#0a1a33}
 }
 body{background:var(--bg);color:var(--fg);font-family:var(--font-text);font-size:var(--fs-base);line-height:var(--lh-body)}
 ::selection{background:var(--accent);color:var(--on-accent)}
 a{color:inherit}
 kbd{font-family:var(--font-ui);font-size:var(--fs-sm);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--radius-sm);padding:0 var(--space-1);background:var(--card);white-space:nowrap}
 
-/* ── Hero: an orange desktop with a menu bar, and Bartab's panel hanging from one icon ── */
-.hero{position:relative;display:flex;flex-direction:column;min-height:min(90vh,860px);background:var(--accent);color:var(--on-accent);overflow:hidden;font-family:var(--font-ui)}
-.bar{display:flex;align-items:center;gap:var(--space-3);height:32px;padding:0 var(--space-3) 0 var(--space-5);background:rgb(20 8 0 / .1);font-size:var(--fs-sm);user-select:none;-webkit-user-select:none}
+/* ── Hero: a classic Aqua desktop with a menu bar, and Bartab's panel hanging from one icon ── */
+.hero{position:relative;display:flex;flex-direction:column;min-height:min(90vh,860px);overflow:hidden;font-family:var(--font-ui);
+ --accent:#1660d0; color:#fff;   /* the hero stays Aqua in both colour schemes */
+ background:
+  radial-gradient(ellipse 150% 95% at 25% 135%, transparent 52%, rgb(255 255 255 / .55) 57%, rgb(200 235 255 / .25) 61%, transparent 68%),
+  radial-gradient(ellipse 130% 80% at 95% 140%, transparent 50%, rgb(170 225 255 / .45) 56%, transparent 64%),
+  radial-gradient(120% 70% at 85% 115%, rgb(255 255 255 / .55) 0 22%, transparent 48%),
+  radial-gradient(90% 55% at 10% 100%, rgb(140 210 255 / .55) 0 25%, transparent 60%),
+  radial-gradient(140% 60% at 60% -10%, rgb(0 30 110 / .55), transparent 70%),
+  linear-gradient(170deg, #0b3fa8 0%, #1660d0 45%, #3e95f0 80%, #8ccbff 100%)}
+.bar{display:flex;align-items:center;gap:var(--space-3);height:32px;padding:0 var(--space-3) 0 var(--space-5);background:linear-gradient(#fff,#ececec);color:#000;box-shadow:0 1px 0 rgb(0 0 0 / .25);font-size:var(--fs-sm);user-select:none;-webkit-user-select:none}
 .bar .name{font-weight:700;margin-right:auto}
 .bar svg{width:16px;height:16px}
 .bar .item{display:grid;place-items:center;width:var(--space-7);height:24px;border-radius:var(--radius-sm)}
 .bar a.item,.bar button.item{border:0;background:transparent;color:inherit;cursor:default;touch-action:manipulation}
 .bar a.item{cursor:pointer}
-.bar .item[aria-expanded="true"]{background:rgb(20 8 0 / .16)}
-@media (hover:hover) and (pointer:fine){.bar a.item:hover,.bar button.item:hover{background:rgb(20 8 0 / .1)}}
+.bar .item[aria-expanded="true"]{background:rgb(0 0 0 / .12)}
+@media (hover:hover) and (pointer:fine){.bar a.item:hover,.bar button.item:hover{background:rgb(0 0 0 / .08)}}
 .clock{min-width:10ch;text-align:right;padding-right:var(--space-2);font-variant-numeric:tabular-nums}
 
 .panel{position:absolute;top:44px;right:var(--space-5);width:300px;padding:var(--space-5);border-radius:var(--radius-lg);
- background:var(--card);color:var(--fg);box-shadow:0 30px 70px rgb(80 24 0 / .35),0 2px 8px rgb(80 24 0 / .2);
+ background:var(--card);color:var(--fg);box-shadow:0 30px 70px rgb(0 30 90 / .35),0 2px 8px rgb(0 30 90 / .2);
  transform-origin:var(--ox,50%) top;
  transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
 .panel.placed{left:var(--x);right:auto}
@@ -150,8 +159,8 @@ html:not([data-os]) .not-mac{display:none}
 .dl[data-copied] .btn-done{display:inline}
 
 .head{margin-top:auto;padding:var(--space-16) var(--space-6) var(--space-10)}
-.head h1{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--track-display);font-weight:800;max-width:11ch}
-.head p{font-size:var(--fs-xl);line-height:var(--lh-ui);max-width:32ch;margin-top:var(--space-6);font-weight:500}
+.head h1{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--track-display);font-weight:800;max-width:13ch}
+.head p{font-size:var(--fs-xl);line-height:var(--lh-ui);max-width:46ch;margin-top:var(--space-6);font-weight:500}
 /* First visit only: headline, then lead, rise in. */
 .head h1,.head p{animation:rise .3s var(--ease-out) both}
 .head p{animation-delay:.06s}
@@ -168,6 +177,8 @@ html:not([data-os]) .not-mac{display:none}
 .sites{margin-top:var(--space-20)}
 .sites p{font-size:var(--fs-line);line-height:1.35;letter-spacing:var(--track-tight);font-weight:600;text-wrap:wrap}
 .sites span{white-space:nowrap}
+.sites .addr{display:inline-flex;align-items:center;gap:.3em;padding:0 .55em 0 .4em;border:1px solid var(--line);border-radius:var(--radius-full);background:var(--card);color:var(--muted);font-weight:500;vertical-align:.04em}
+.sites .addr svg{width:.72em;height:.72em;flex:none}
 .sites i{font-style:normal;color:var(--accent);padding:0 .25em}
 .keys{margin-top:var(--space-16)}
 .keys ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);color:var(--muted);font-size:var(--fs-md)}
@@ -178,6 +189,7 @@ html:not([data-os]) .not-mac{display:none}
 .why p{color:var(--muted)}
 .why p + p{margin-top:var(--space-3)}
 footer{display:flex;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-20);padding-top:var(--space-6);border-top:1px solid var(--line);color:var(--muted);font-size:var(--fs-sm)}
+footer .copyleft{display:inline-block;transform:scaleX(-1)}
 footer a{text-underline-offset:3px;white-space:nowrap}
 @media (hover:hover) and (pointer:fine){footer a:hover{color:var(--accent)}}
 
@@ -211,14 +223,14 @@ footer a{text-underline-offset:3px;white-space:nowrap}
  </div>
 
  <div class="panel" id="panel">
-  <div class="id"><img src="icon.png" alt="" width="44" height="44"><div><b>Bartab</b><span>Websites in your menu bar</span></div></div>
+  <div class="id"><img src="icon.png?v=2" alt="" width="44" height="44"><div><b>Bartab</b><span>Any website, as a menu bar app</span></div></div>
 
   <div class="for-mac">
    <a class="dl" href="Bartab.zip" download>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10"/></svg>
     Download for Mac
    </a>
-   <small>Free · macOS 14 or later · Apple Silicon and Intel · 0.7&nbsp;MB</small>
+   <small>Open source · macOS 14 or later · 0.7&nbsp;MB</small>
   </div>
 
   <div class="not-mac">
@@ -228,8 +240,8 @@ footer a{text-underline-offset:3px;white-space:nowrap}
  </div>
 
  <div class="head">
-  <h1>Any website, one click away.</h1>
-  <p>Bartab gives each site its own menu bar icon. Click it and the site drops down, like this. Close it and your music keeps playing.</p>
+  <h1>Turn any website into a menu bar app</h1>
+  <p>Each site gets its own menu bar icon. Click it and the site opens in a tiny Safari window, the way it would on your phone. Nothing is embedded, so every site just works.</p>
  </div>
 </section>
 
@@ -242,7 +254,7 @@ footer a{text-underline-offset:3px;white-space:nowrap}
 
  <section class="sites">
   <h2 class="label">Templates</h2>
-  <p><span>YouTube Music</span><i>/</i><span>YouTube</span><i>/</i><span>SoundCloud</span><i>/</i><span>ChatGPT</span><i>/</i><span>Claude</span><i>/</i><span>Gemini</span><i>/</i><span>WhatsApp</span><i>/</i><span>Gmail</span><i>/</i><span>Google Calendar</span><i>/</i><span>Google Keep</span><i>/</i><span>Notion</span><i>/</i><span>Google Translate</span><i>/</i><span>Any address</span></p>
+  <p><span>YouTube Music</span><i>/</i><span>YouTube</span><i>/</i><span>SoundCloud</span><i>/</i><span>ChatGPT</span><i>/</i><span>Claude</span><i>/</i><span>Gemini</span><i>/</i><span>WhatsApp</span><i>/</i><span>Gmail</span><i>/</i><span>Google Calendar</span><i>/</i><span>Google Keep</span><i>/</i><span>Notion</span><i>/</i><span>Google Translate</span><i>/</i><span class="addr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Any website</span></p>
  </section>
 
  <section class="keys">
@@ -265,7 +277,7 @@ footer a{text-underline-offset:3px;white-space:nowrap}
  </section>
 
  <footer>
-  <span>Bartab 0.1 · Sites that need Chrome-only features or protected video (Spotify, Netflix) may not play.</span>
+  <span><span class="copyleft" aria-label="Copyleft">©</span> <span data-year>2026</span> Bartab</span>
   <a href="https://github.com/manish-basargekar/bartab">Source on GitHub</a>
  </footer>
 </main>
@@ -322,6 +334,8 @@ send.addEventListener('click', async () => {
     setTimeout(() => send.removeAttribute('data-copied'), 2000);
   } catch { prompt('Copy this link:', url); }
 });
+
+document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 
 // A live clock, like the real menu bar.
 const clock = () => new Date().toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');

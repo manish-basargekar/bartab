@@ -2,8 +2,8 @@ import SwiftUI
 import ServiceManagement
 
 extension Color {
-    /// International Orange (aerospace), #FF4F00: Bartab's accent everywhere.
-    static let bartab = Color(.sRGB, red: 1, green: 79 / 255, blue: 0)
+    /// Aqua blue, #1660D0 (early Mac OS X): Bartab's accent everywhere, same as the site.
+    static let bartab = Color(.sRGB, red: 22 / 255, green: 96 / 255, blue: 208 / 255)
 }
 
 /// First-run welcome: what Bartab is, pick sites, how to use it. `finish` gets the chosen templates.

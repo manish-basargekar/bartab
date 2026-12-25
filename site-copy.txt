@@ -1,0 +1,98 @@
+BARTAB WEBSITE COPY  (bartab.madebymanish.com)
+Edit anything below and send it back; I'll put it into site/index.html.
+Lines in [brackets] are notes on where the text appears, not copy.
+
+
+=== HERO ===
+
+[Panel that drops from the menu bar icon]
+App name: Bartab
+Under the name: Any website into a menu bar app
+
+Button: Download for Mac
+Under the button: Open Source · macOS 14 or later · 0.7 MB
+
+Headline: Access any website as menu bar app
+
+Intro: Bartab gives each site its own menu bar icon. It converts any website into a standalone tiny menu bar app, It runs a minimal safari window so we dont need to embed the website, and any website opens like its in a normal mobile browser
+
+
+=== HOW IT WORKS ===
+
+1. Download and open Bartab
+Unzip it and drag Bartab into Applications. The first time, macOS will say it can't check the app, because Bartab isn't from the App Store. Click Done, then go to System Settings → Privacy & Security and click Open Anyway. You only do this once.
+
+2. Pick your sites
+Choose from the templates or type any address. Each one gets its own icon, size and zoom.
+
+3. Click the icon
+The site opens in a panel under its icon. Click again, or anywhere else, to close it.
+
+
+=== TEMPLATES ===
+
+Heading: Templates
+YouTube Music / YouTube / SoundCloud / ChatGPT / Claude / Gemini / WhatsApp / Gmail / Google Calendar / Google Keep / Notion / Google Translate / Any address (add search bar around any address so thats its different)
+
+
+=== SHORTCUTS ===
+
+Heading: Shortcuts
+Click: open or close a site
+Right-click: play/pause, reload, settings
+⌘− ⌘=: zoom out or in
+⌘ drag: move icons, or out from behind the notch
+▶︎❚❚: media keys control the last site that played
+
+
+=== WHY IT WORKS ===
+
+Heading: Why it works when embeds don't
+
+Sites like YouTube Music refuse to load inside other web pages, so most "web app in a widget" tricks show a blank box. Bartab doesn't embed anything. Each site runs in its own copy of Safari's engine, like a browser tab, so it works the same as it does in Safari.
+
+Each site keeps its own cookies and sign-in, kept on your Mac. Bartab has no account, no server and no tracking.
+
+
+=== FOOTER ===
+
+Copyleft copyright symbol 2026 (current year function please)
+Link: Source on GitHub
+
+
+=== NOT ON A MAC ===
+[Replaces the download button when the visitor isn't on a Mac]
+
+Default: Bartab is a Mac app. Open this page on a Mac running macOS 14 or later to download it.
+Button: Copy link for your Mac
+After clicking: Link copied
+
+iPhone / iPad: Bartab is a Mac app. It lives in your Mac's menu bar, not on iPhone or iPad. Send this page to your Mac with AirDrop or Messages and download it there.
+Button: Send to my Mac
+
+Android: Bartab is a Mac app. It runs on Macs with macOS 14 or later, not on Android. Open this page on a Mac to download it.
+Button: Share link
+
+Windows / Linux: Bartab is Mac only. It's built on macOS's own menu bar and web engine, so there's no Windows version. Open this page on a Mac with macOS 14 or later to download it.
+[says "Linux version" on Linux]
+
+Share sheet (iPhone/Android): title "Bartab for Mac", text "Bartab puts any website in your Mac menu bar."
+
+
+=== HIDDEN: SEARCH AND SHARING ===
+[Not visible on the page; shows in Google results and link previews]
+
+Page title: Bartab: put any website in your Mac menu bar
+
+Google description: Bartab is a free Mac app that pins any website to your menu bar: YouTube Music, ChatGPT, WhatsApp, Gmail and more. Each site gets its own icon and sign-in, and music keeps playing when you close it.
+
+Link preview title: Bartab: put any website in your Mac menu bar
+Link preview text: A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing when you close it.
+Twitter/X preview text: A free Mac app that pins any website to your menu bar. Its own icon, its own sign-in, and music that keeps playing.
+
+Preview image alt text: Bartab: an orange Mac desktop with a panel dropping from a menu bar icon, and the words Any website, one click away.
+
+App listing description (for search engines): Pin any website to your Mac menu bar. Each site gets its own icon, its own sign-in, and opens as a small panel.
+
+Icon button label (screen readers): Show or hide the Bartab panel
+GitHub icon label (screen readers): Bartab on GitHub
